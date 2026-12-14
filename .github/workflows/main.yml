@@ -29,6 +29,24 @@ jobs:
       - name: Extract Android project
         run: |
           unzip -q NANNU_AI_JARVIS_ANDROID_SOURCE.zip -d project
+  
+      - name: Fix Java target
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("project/app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace(
+              "android {",
+              """android {
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }""",
+              1
+          )
+          p.write_text(s)
+          PY
 
       - name: Build APK
         working-directory: project
